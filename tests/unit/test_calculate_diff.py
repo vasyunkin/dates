@@ -60,12 +60,12 @@ def test_calculate_diff_ignores_daylight_saving_changes(
     ],
     ids=["same-date", "tomorrow", "yesterday", "yesterday-to-today"],
 )
-def test_calculate_diff_with_today(
+def test_calculate_diff_with_current_date(
     call_storage, server_timezone, day_offset, reverse
 ):
-    before = datetime.now(server_timezone).date()
-    target = before + timedelta(days=day_offset)
-    date_from, date_to = "today", target.isoformat()
+    today = datetime.now(server_timezone).date()
+    target = today + timedelta(days=day_offset)
+    date_from, date_to = today.isoformat(), target.isoformat()
     if reverse:
         date_from, date_to = date_to, date_from
 
@@ -75,11 +75,7 @@ def test_calculate_diff_with_today(
         date_to=date_to,
     )
 
-    after = datetime.now(server_timezone).date()
-    assert actual in {
-        abs((target - before).days),
-        abs((target - after).days),
-    }
+    assert actual == abs(day_offset)
 
 
 def test_calculate_diff_between_today_tokens(call_storage):

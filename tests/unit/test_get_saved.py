@@ -68,9 +68,11 @@ def test_get_saved_preserves_duplicate_records(call_storage, saved_records):
     assert actual == expected
 
 
-def test_get_saved_recalculates_relative_dates(call_storage, server_timezone):
+def test_get_saved_recalculates_relative_dates_against_past_date(
+    call_storage, server_timezone
+):
     before = datetime.now(server_timezone).date()
-    target = before + timedelta(days=7)
+    target = before - timedelta(days=7)
     query = {"saved": [f"today,{target.isoformat()}"]}
 
     actual = call_storage("getSaved()", query=query)

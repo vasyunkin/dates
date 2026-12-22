@@ -1,41 +1,11 @@
 import json
-import shutil
 import subprocess
-from datetime import timedelta, timezone
-from pathlib import Path
 
 import pytest
 
 
-STORAGE = (
-    Path(__file__).resolve().parents[2]
-    / "rrrfer"
-    / "php"
-    / "lessons_example"
-    / "diff_dates_finished"
-    / "storage.php"
-)
-
-
-@pytest.fixture(scope="session")
-def php():
-    executable = shutil.which("php")
-    if executable is None:
-        pytest.fail("PHP CLI is required and must be available on PATH.")
-
-    if not STORAGE.is_file():
-        pytest.fail(f"Storage module not found: {STORAGE}")
-
-    return executable
-
-
 @pytest.fixture
-def server_timezone():
-    return timezone(timedelta(hours=7))
-
-
-@pytest.fixture
-def call_storage(php):
+def call_storage(php, site_dir):
     def call(expression, *, query=None, timezone="Etc/GMT-7", **arguments):
         payload = json.dumps({"query": query or {}, "args": arguments})
         script = (
@@ -58,7 +28,7 @@ def call_storage(php):
                 "error_reporting=-1",
                 "-r",
                 script,
-                str(STORAGE),
+                str(site_dir / "storage.php"),
             ],
             input=payload,
             capture_output=True,

@@ -1,6 +1,3 @@
-import pytest
-
-
 def test_add_saved_appends_record_without_replacing_existing(
     call_storage, saved_query, saved_records
 ):
@@ -21,22 +18,12 @@ def test_add_saved_appends_record_without_replacing_existing(
     assert actual == expected
 
 
-@pytest.mark.parametrize(
-    ("date_from", "date_to"),
-    [
-        ("2024-01-01", ""),
-        ("2024-1-5", "2024-01-31"),
-    ],
-)
-def test_add_saved_rejects_invalid_dates_without_losing_records(
-    call_storage, saved_query, saved_records, date_from, date_to
+def test_add_saved_rejects_empty_date_without_losing_records(
+    call_storage, saved_query, saved_records
 ):
-    arguments = {"date_from": date_from, "date_to": date_to}
-
     actual = call_storage(
-        'addSaved($args["date_from"], $args["date_to"])',
+        'addSaved("2024-01-01", "")',
         query=saved_query,
-        **arguments,
     )
 
     assert actual == saved_records

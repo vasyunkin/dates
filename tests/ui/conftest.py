@@ -14,7 +14,15 @@ def site_url(php, site_dir):
 
     address = f"{host}:{port}"
     server = subprocess.Popen(
-        [php, "-d", "date.timezone=Etc/GMT-7", "-S", address],
+        [
+            php,
+            "-d",
+            "date.timezone=Etc/GMT-7",
+            "-d",
+            "display_errors=0",
+            "-S",
+            address,
+        ],
         cwd=site_dir,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

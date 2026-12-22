@@ -71,17 +71,12 @@ def test_date_fields_have_accessible_names(page, site_url):
 def test_keyboard_focus_is_visible(page, site_url):
     page.goto(site_url)
     field = page.get_by_label("Начальная дата")
-    focus_style = """element => {
-        const style = getComputedStyle(element);
-        return [style.borderColor, style.outline, style.boxShadow];
-    }"""
-    before = field.evaluate(focus_style)
+    before = field.evaluate("element => getComputedStyle(element).borderColor")
 
     page.keyboard.press("Tab")
     expect(field).to_be_focused()
 
-    after = field.evaluate(focus_style)
-    assert after != before, "The focused date field has no visible style change"
+    expect(field).not_to_have_css("border-color", before)
 
 
 def test_page_reflows_at_320_pixels(page, site_url):

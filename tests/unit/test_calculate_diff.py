@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 import pytest
 
 
@@ -49,14 +51,36 @@ def test_calculate_diff_ignores_daylight_saving_changes(
 
 
 @pytest.mark.parametrize(
-    ("expression", "expected"),
+    ("day_offset", "reverse"),
     [
-        ('calculateDiff("today", date("Y-m-d"))', 0),
-        ('calculateDiff("today", date("Y-m-d", strtotime("+7 days")))', 7),
-        ('calculateDiff(date("Y-m-d", strtotime("-7 days")), "today")', 7),
+        (0, False),
+        (1, False),
+        (-1, False),
+        (-1, True),
     ],
+    ids=["same-date", "tomorrow", "yesterday", "yesterday-to-today"],
 )
-def test_calculate_diff_with_today(call_storage, expression, expected):
-    actual = call_storage(expression)
+def test_calculate_diff_with_today(call_storage, day_offset, reverse):
+    before = datetime.now(UTC).date()
+    target = before + timedelta(days=day_offset)
+    date_from, date_to = "today", target.isoformat()
+    if reverse:
+        date_from, date_to = date_to, date_from
 
-    assert actual == expected
+    actual = call_storage(
+        'calculateDiff($args["date_from"], $args["date_to"])',
+        date_from=date_from,
+        date_to=date_to,
+    )
+
+    after = datetime.now(UTC).date()
+    assert actual in {
+        abs((target - before).days),
+        abs((target - after).days),
+    }
+
+
+def test_calculate_diff_between_today_tokens(call_storage):
+    actual = call_storage('calculateDiff("today", "today")')
+
+    assert actual == 0

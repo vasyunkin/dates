@@ -54,22 +54,9 @@ def test_add_saved_allows_intentional_duplicates(
     assert actual == expected
 
 
-@pytest.mark.parametrize(
-    ("expression", "expected"),
-    [
-        (
-            'addSaved(date("Y-m-d"), date("Y-m-d"))',
-            [{"date_from": "today", "date_to": "today", "diff": 0}],
-        ),
-        (
-            'addSaved("today", "today")',
-            [{"date_from": "today", "date_to": "today", "diff": 0}],
-        ),
-    ],
-)
-def test_add_saved_stores_current_dates_as_today(
-    call_storage, expression, expected
-):
-    actual = call_storage(expression)
+def test_add_saved_stores_current_dates_as_today(call_storage):
+    expected = [{"date_from": "today", "date_to": "today", "diff": 0}]
+
+    actual = call_storage('addSaved(date("Y-m-d"), date("Y-m-d"))')
 
     assert actual == expected

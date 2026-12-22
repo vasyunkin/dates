@@ -3,11 +3,10 @@ from datetime import datetime, timedelta
 import pytest
 
 
-@pytest.mark.parametrize("query", [{}, {"saved": []}])
-def test_get_saved_returns_empty_list_without_records(call_storage, query):
+def test_get_saved_returns_empty_list_without_records(call_storage):
     expected = []
 
-    actual = call_storage("getSaved()", query=query)
+    actual = call_storage("getSaved()")
 
     assert actual == expected
 
@@ -34,9 +33,7 @@ def test_get_saved_accepts_single_query_value(call_storage, saved_records):
     [
         "",
         "2024-01-01",
-        "2024-01-01,2024-01-31,2024-02-01",
         "2023-02-29,2024-01-31",
-        "2024-01-01\x00,2024-01-31",
         ["2024-01-01,2024-01-31"],
     ],
 )

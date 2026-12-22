@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -69,9 +69,9 @@ def test_get_saved_preserves_duplicate_records(call_storage, saved_records):
 
 
 def test_get_saved_recalculates_relative_dates(call_storage):
-    query = {"saved": ["today,2027-01-01"]}
     before = datetime.now(UTC).date()
-    target = datetime(2027, 1, 1).date()
+    target = before + timedelta(days=7)
+    query = {"saved": [f"today,{target.isoformat()}"]}
 
     actual = call_storage("getSaved()", query=query)
 

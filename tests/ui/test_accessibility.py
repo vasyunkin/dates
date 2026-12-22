@@ -30,10 +30,13 @@ def contrast_ratio(foreground, background):
     [
         ('label[for="date_from"]', False),
         ('button[name="save"]', False),
+        (".card h2", False),
         (".empty-state", False),
         (".delete-link", True),
     ],
-    ids=["field-label", "save-button", "empty-list", "delete-link"],
+    ids=[
+        "field-label", "save-button", "saved-heading", "empty-list", "delete-link"
+    ],
 )
 def test_text_is_visible_on_solid_background(page, site_url, selector, saved):
     url = f"{site_url}?saved[]=2024-01-01,2024-01-31" if saved else site_url

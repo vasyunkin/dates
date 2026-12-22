@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -60,8 +60,10 @@ def test_calculate_diff_ignores_daylight_saving_changes(
     ],
     ids=["same-date", "tomorrow", "yesterday", "yesterday-to-today"],
 )
-def test_calculate_diff_with_today(call_storage, day_offset, reverse):
-    before = datetime.now(UTC).date()
+def test_calculate_diff_with_today(
+    call_storage, server_timezone, day_offset, reverse
+):
+    before = datetime.now(server_timezone).date()
     target = before + timedelta(days=day_offset)
     date_from, date_to = "today", target.isoformat()
     if reverse:
@@ -73,7 +75,7 @@ def test_calculate_diff_with_today(call_storage, day_offset, reverse):
         date_to=date_to,
     )
 
-    after = datetime.now(UTC).date()
+    after = datetime.now(server_timezone).date()
     assert actual in {
         abs((target - before).days),
         abs((target - after).days),

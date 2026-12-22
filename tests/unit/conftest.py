@@ -1,6 +1,7 @@
 import json
 import shutil
 import subprocess
+from datetime import timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -29,8 +30,13 @@ def php():
 
 
 @pytest.fixture
+def server_timezone():
+    return timezone(timedelta(hours=7))
+
+
+@pytest.fixture
 def call_storage(php):
-    def call(expression, *, query=None, timezone="UTC", **arguments):
+    def call(expression, *, query=None, timezone="Etc/GMT-7", **arguments):
         payload = json.dumps({"query": query or {}, "args": arguments})
         script = (
             'require $argv[1]; '

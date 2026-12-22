@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import datetime
 
 import pytest
 
@@ -51,12 +51,14 @@ def test_parse_date_rejects_invalid_input(call_storage, value):
 
 
 @pytest.mark.parametrize("value", ["today", "TODAY"])
-def test_parse_date_resolves_today_in_server_timezone(call_storage, value):
-    before = datetime.now(UTC).date().isoformat()
+def test_parse_date_resolves_today_in_server_timezone(
+    call_storage, server_timezone, value
+):
+    before = datetime.now(server_timezone).date().isoformat()
 
     actual = call_storage(
         'parseDate($args["value"])?->format("Y-m-d")', value=value
     )
 
-    after = datetime.now(UTC).date().isoformat()
+    after = datetime.now(server_timezone).date().isoformat()
     assert actual in {before, after}

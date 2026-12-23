@@ -66,6 +66,11 @@ def test_calculate_diff_with_current_date(
 
 
 def test_calculate_diff_between_today_tokens(call_storage):
+    # Arrange
+    expected = 0
+
+    # Act
     actual = call_storage('calculateDiff("today", "today")')
 
-    assert actual == 0
+    # Assert
+    assert actual == expected

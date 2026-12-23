@@ -1,0 +1,1026 @@
+{
+  "info": {
+    "name": "Dates — JSON API-тесты",
+    "description": "Тесты JSON API финальной версии diff_dates_finished, endpoint /api.php. Каждая проверка независима. Для локального запуска сайта используйте php -d date.timezone=Etc/GMT-7 -S 127.0.0.1:8000 из каталога diff_dates_finished. baseUrl можно заменить на адрес развёрнутого сайта, например https://services.pro-prof.com/dates. serverOffsetHours задаёт часовой пояс сервера для динамической даты.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string",
+      "description": "Базовый адрес без конечного слеша; при необходимости укажите URL опубликованного сайта."
+    },
+    {
+      "key": "serverOffsetHours",
+      "value": "7",
+      "type": "string",
+      "description": "Смещение часового пояса сервера относительно UTC (GMT+7 по умолчанию)."
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.variables.set(\"baseUrl\", pm.collectionVariables.get(\"baseUrl\"));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Content-Type — application/json\", function () {",
+          "    pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.match(/^application\\/json(?:\\s*;|$)/i);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Расчёт (calc)",
+      "item": [
+        {
+          "name": "Рассчитать разницу между датами",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"JSON содержит исходные даты и 30 дней\", function () {",
+                  "    pm.expect(pm.response.json()).to.deep.equal({",
+                  "        \"date_from\": \"2024-01-01\",",
+                  "        \"date_to\": \"2024-01-31\",",
+                  "        \"diff\": 30",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=calc&date_from=2024-01-01&date_to=2024-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "calc"
+                },
+                {
+                  "key": "date_from",
+                  "value": "2024-01-01"
+                },
+                {
+                  "key": "date_to",
+                  "value": "2024-01-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Рассчитать интервал от today",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const offset = Number(pm.collectionVariables.get(\"serverOffsetHours\"));",
+                  "const shiftedNow = Date.now() + offset * 3600000;",
+                  "const pastDate = new Date(shiftedNow - 7 * 86400000).toISOString().slice(0, 10);",
+                  "pm.variables.set(\"pastDate\", pastDate);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Динамическая дата today и календарная разница\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const past = pm.variables.get(\"pastDate\");",
+                  "    const offset = Number(pm.collectionVariables.get(\"serverOffsetHours\"));",
+                  "    const today = new Date(Date.now() + offset * 3600000).toISOString().slice(0, 10);",
+                  "    const daysAfter = (Date.parse(today + \"T00:00:00Z\") - Date.parse(past + \"T00:00:00Z\")) / 86400000;",
+                  "    pm.expect(data.date_from).to.equal(\"today\");",
+                  "    pm.expect(data.date_to).to.equal(past);",
+                  "    pm.expect([7, daysAfter]).to.include(data.diff);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=calc&date_from=today&date_to={{pastDate}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "calc"
+                },
+                {
+                  "key": "date_from",
+                  "value": "today"
+                },
+                {
+                  "key": "date_to",
+                  "value": "{{pastDate}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Отклонить пустую начальную дату",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"JSON содержит сообщение об ошибке\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"error\");",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=calc&date_from=&date_to=2024-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "calc"
+                },
+                {
+                  "key": "date_from",
+                  "value": ""
+                },
+                {
+                  "key": "date_to",
+                  "value": "2024-01-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Отклонить несуществующую дату",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"JSON содержит сообщение об ошибке\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"error\");",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=calc&date_from=2024-02-30&date_to=2024-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "calc"
+                },
+                {
+                  "key": "date_from",
+                  "value": "2024-02-30"
+                },
+                {
+                  "key": "date_to",
+                  "value": "2024-01-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Отклонить массив вместо даты",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"JSON содержит сообщение об ошибке\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"error\");",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=calc&date_from%5B%5D=2024-01-01&date_to=2024-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "calc"
+                },
+                {
+                  "key": "date_from[]",
+                  "value": "2024-01-01"
+                },
+                {
+                  "key": "date_to",
+                  "value": "2024-01-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 · Список (list)",
+      "item": [
+        {
+          "name": "Получить пустой список",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Возвращается пустой JSON-массив\", function () {",
+                  "    pm.expect(pm.response.json()).to.deep.equal([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=list",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "list"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Получить две сохранённые записи",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Обе записи и их порядок сохранены\", function () {",
+                  "    pm.expect(pm.response.json()).to.deep.equal([",
+                  "        {",
+                  "            \"date_from\": \"2024-06-01\",",
+                  "            \"date_to\": \"2024-06-30\",",
+                  "            \"diff\": 29",
+                  "        },",
+                  "        {",
+                  "            \"date_from\": \"2024-01-01\",",
+                  "            \"date_to\": \"2024-01-31\",",
+                  "            \"diff\": 30",
+                  "        }",
+                  "    ]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=list&saved%5B%5D=2024-06-01%2C2024-06-30&saved%5B%5D=2024-01-01%2C2024-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "list"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-06-01,2024-06-30"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-01-01,2024-01-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Пропустить некорректную запись между валидными",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Корректные записи сохранены\", function () {",
+                  "    pm.expect(pm.response.json()).to.deep.equal([",
+                  "        {",
+                  "            \"date_from\": \"2024-06-01\",",
+                  "            \"date_to\": \"2024-06-30\",",
+                  "            \"diff\": 29",
+                  "        },",
+                  "        {",
+                  "            \"date_from\": \"2024-01-01\",",
+                  "            \"date_to\": \"2024-01-31\",",
+                  "            \"diff\": 30",
+                  "        }",
+                  "    ]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=list&saved%5B%5D=2024-06-01%2C2024-06-30&saved%5B%5D=invalid&saved%5B%5D=2024-01-01%2C2024-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "list"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-06-01,2024-06-30"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "invalid"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-01-01,2024-01-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 · Сохранение (save)",
+      "item": [
+        {
+          "name": "Добавить расчёт к существующему списку",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Новая запись добавлена без потери старой\", function () {",
+                  "    pm.expect(pm.response.json()).to.deep.equal({",
+                  "        \"date_from\": \"2024-01-01\",",
+                  "        \"date_to\": \"2024-01-31\",",
+                  "        \"diff\": 30,",
+                  "        \"saved\": [",
+                  "            {",
+                  "                \"date_from\": \"2024-06-01\",",
+                  "                \"date_to\": \"2024-06-30\",",
+                  "                \"diff\": 29",
+                  "            },",
+                  "            {",
+                  "                \"date_from\": \"2024-01-01\",",
+                  "                \"date_to\": \"2024-01-31\",",
+                  "                \"diff\": 30",
+                  "            }",
+                  "        ]",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=save&saved%5B%5D=2024-06-01%2C2024-06-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "save"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-06-01,2024-06-30"
+                }
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "date_from",
+                  "value": "2024-01-01",
+                  "type": "text"
+                },
+                {
+                  "key": "date_to",
+                  "value": "2024-01-31",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Отклонить сохранение с пустой датой",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"JSON содержит сообщение об ошибке\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"error\");",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=save&saved%5B%5D=2024-06-01%2C2024-06-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "save"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-06-01,2024-06-30"
+                }
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "date_from",
+                  "value": "2024-01-01",
+                  "type": "text"
+                },
+                {
+                  "key": "date_to",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 · Удаление (delete)",
+      "item": [
+        {
+          "name": "Удалить первую запись",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Удалена первая запись, вторая сохранена\", function () {",
+                  "    pm.expect(pm.response.json()).to.deep.equal({",
+                  "        \"status\": \"deleted\",",
+                  "        \"index\": 0,",
+                  "        \"saved\": [",
+                  "            {",
+                  "                \"date_from\": \"2024-01-01\",",
+                  "                \"date_to\": \"2024-01-31\",",
+                  "                \"diff\": 30",
+                  "            }",
+                  "        ]",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=delete&saved%5B%5D=2024-06-01%2C2024-06-30&saved%5B%5D=2024-01-01%2C2024-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "delete"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-06-01,2024-06-30"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-01-01,2024-01-31"
+                }
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "index",
+                  "value": "0",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Отклонить несуществующий индекс",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"JSON содержит сообщение об ошибке\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"error\");",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=delete&saved%5B%5D=2024-06-01%2C2024-06-30&saved%5B%5D=2024-01-01%2C2024-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "delete"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-06-01,2024-06-30"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-01-01,2024-01-31"
+                }
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "index",
+                  "value": "99",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Отклонить отсутствующий индекс",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"JSON содержит сообщение об ошибке\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"error\");",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=delete&saved%5B%5D=2024-06-01%2C2024-06-30&saved%5B%5D=2024-01-01%2C2024-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "delete"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-06-01,2024-06-30"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-01-01,2024-01-31"
+                }
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Отклонить текстовый индекс",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Некорректный индекс не должен приводить к удалению записи\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"error\");",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=delete&saved%5B%5D=2024-06-01%2C2024-06-30&saved%5B%5D=2024-01-01%2C2024-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "delete"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-06-01,2024-06-30"
+                },
+                {
+                  "key": "saved[]",
+                  "value": "2024-01-01,2024-01-31"
+                }
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "index",
+                  "value": "invalid",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 · Маршрутизация",
+      "item": [
+        {
+          "name": "Отклонить неизвестное действие",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"JSON содержит сообщение об ошибке\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"error\");",
+                  "    pm.expect(data.error).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api.php?action=unknown",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api.php"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "unknown"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

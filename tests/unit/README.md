@@ -1,12 +1,14 @@
 # Модульные тесты
 
-44 тестовых случая для пяти функций `storage.php`. Тесты написаны на pytest и выполняют исходные PHP-функции через PHP CLI.
+44 тестовых случая для пяти функций `storage.php`. Тесты написаны на PHP с Pest и вызывают функции напрямую.
+
+Запуск из корня проекта в PowerShell: `php vendor/bin/pest tests/unit`.
 
 ## `parseDate()` — разбор даты (15 случаев)
 
 Преобразует строку даты или значение `today` в объект `DateTime`. При некорректной дате возвращает `null`.
 
-Файл [test_parse_date.py](test_parse_date.py).
+Файл [ParseDateTest.php](ParseDateTest.php).
 
 | Что проверяет тест | Для чего написан |
 | --- | --- |
@@ -18,7 +20,7 @@
 
 Возвращает абсолютную разницу между двумя датами в днях.
 
-Файл [test_calculate_diff.py](test_calculate_diff.py).
+Файл [CalculateDiffTest.php](CalculateDiffTest.php).
 
 | Что проверяет тест | Для чего написан |
 | --- | --- |
@@ -31,7 +33,7 @@
 
 Читает параметры `saved` из URL, разбирает пары дат и пересчитывает разницу для каждой записи.
 
-Файл [test_get_saved.py](test_get_saved.py).
+Файл [GetSavedTest.php](GetSavedTest.php).
 
 | Что проверяет тест | Для чего написан |
 | --- | --- |
@@ -47,7 +49,7 @@
 
 Добавляет новый расчёт к существующим и заменяет сегодняшнюю календарную дату на `today`.
 
-Файл [test_add_saved.py](test_add_saved.py).
+Файл [AddSavedTest.php](AddSavedTest.php).
 
 | Что проверяет тест | Для чего написан |
 | --- | --- |
@@ -60,7 +62,7 @@
 
 Формирует адрес страницы с сохранёнными расчётами в параметрах `saved[]`.
 
-Файл [test_build_url.py](test_build_url.py).
+Файл [BuildUrlTest.php](BuildUrlTest.php).
 
 | Что проверяет тест | Для чего написан |
 | --- | --- |

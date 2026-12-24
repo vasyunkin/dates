@@ -6,3 +6,5 @@ test-results/
 .env
 *.pdf
 *.docx
+/vendor/
+/.phpunit.cache/

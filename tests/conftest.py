@@ -15,13 +15,7 @@ def php():
 
 @pytest.fixture(scope="session")
 def site_dir():
-    path = (
-        Path(__file__).resolve().parents[1]
-        / "rrrfer"
-        / "php"
-        / "lessons_example"
-        / "diff_dates_finished"
-    )
+    path = Path(__file__).resolve().parents[1] / "diff_dates_finished"
     if not (path / "storage.php").is_file():
         pytest.fail(f"Storage module not found: {path / 'storage.php'}")
     return path

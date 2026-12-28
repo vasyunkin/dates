@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../rrrfer/php/lessons_example/diff_dates_finished/storage.php';
+require_once __DIR__ . '/../diff_dates_finished/storage.php';
 
 pest()->beforeEach(function () {
     date_default_timezone_set('Etc/GMT-7');

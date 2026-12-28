@@ -3,7 +3,7 @@
 Подготовлено по презентации «Тесты.pptx» из папки Downloads и текущим файлам проекта dates.
 Это подробный материал для подготовки. Его можно сокращать при выступлении.
 Все пути ниже указаны относительно корня проекта.
-Каталог приложения — rrrfer/php/lessons_example/diff_dates_finished/.
+Каталог приложения — diff_dates_finished/.
 
 
 СЛАЙД 1. ВВЕДЕНИЕ И УСТРОЙСТВО СЕРВИСА
@@ -361,11 +361,11 @@ Postman отправляет GET → api.php подключает routes.php →
 ФАЙЛЫ, НА КОТОРЫЕ МОЖНО СОСЛАТЬСЯ ПРИ ОТВЕТАХ
 
 Приложение
-rrrfer/php/lessons_example/diff_dates_finished/index.php
-rrrfer/php/lessons_example/diff_dates_finished/storage.php
-rrrfer/php/lessons_example/diff_dates_finished/api.php
-rrrfer/php/lessons_example/diff_dates_finished/routes.php
-rrrfer/php/lessons_example/diff_dates_finished/config.php
+diff_dates_finished/index.php
+diff_dates_finished/storage.php
+diff_dates_finished/api.php
+diff_dates_finished/routes.php
+diff_dates_finished/config.php
 
 Настройки модульных тестов
 composer.json

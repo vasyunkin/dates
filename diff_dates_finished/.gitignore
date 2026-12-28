@@ -1,0 +1,14 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+.gigaide/
+.gigacode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# PHP
+*.log
+vendor/

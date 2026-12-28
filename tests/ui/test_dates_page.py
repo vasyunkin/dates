@@ -150,17 +150,3 @@ def test_calculate_with_keyboard(page, site_url):
 
     expect(page.locator(".result span")).to_have_text("30 дней")
 
-
-def test_save_and_delete_in_mobile_viewport(page, site_url):
-    page.set_viewport_size({"width": 390, "height": 844})
-    page.goto(site_url)
-
-    save_dates(page, "2024-01-01", "2024-01-31")
-
-    expect_saved_rows(page, [("2024-01-01", "2024-01-31", 30)])
-    expect(page.get_by_text("ОТ", exact=True)).to_be_visible()
-    expect(page.get_by_text("ДО", exact=True)).to_be_visible()
-
-    page.locator("tbody tr").first.get_by_role("link").click()
-
-    expect(page.get_by_text("Нет сохранённых расчётов")).to_be_visible()

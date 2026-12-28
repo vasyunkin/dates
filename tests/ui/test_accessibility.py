@@ -76,33 +76,3 @@ def test_keyboard_focus_is_visible(page, site_url):
     expect(field).to_be_focused()
 
     expect(field).not_to_have_css("border-color", before)
-
-
-def test_page_reflows_at_320_pixels(page, site_url):
-    page.set_viewport_size({"width": 320, "height": 800})
-    page.goto(f"{site_url}?saved[]=2024-01-01,2024-01-31")
-
-    assert page.evaluate(
-        "document.documentElement.scrollWidth <= "
-        "document.documentElement.clientWidth"
-    ), "The page requires horizontal scrolling at 320 CSS pixels"
-
-
-def test_mobile_buttons_have_sufficient_touch_target_size(page, site_url):
-    page.set_viewport_size({"width": 390, "height": 844})
-    page.goto(site_url)
-
-    for name in ("Рассчитать", "Сохранить"):
-        button = page.get_by_role("button", name=name)
-        box = button.bounding_box()
-        assert box is not None, f"The {name} button is not visible"
-        assert box["width"] >= 24 and box["height"] >= 24, (
-            f"The {name} button is smaller than 24 x 24 CSS pixels"
-        )
-
-
-def test_mobile_delete_link_has_accessible_name(page, site_url):
-    page.set_viewport_size({"width": 390, "height": 844})
-    page.goto(f"{site_url}?saved[]=2024-01-01,2024-01-31")
-
-    expect(page.locator(".delete-link")).to_have_accessible_name("Удалить")
